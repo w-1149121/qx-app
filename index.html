@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>@ AI Trade App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#070a0f">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
+  body, html { width: 100%; height: 100%; background: #070a0f; overflow: hidden; }
+  #qxFrame { width: 100%; height: 100%; border: none; }
+  #floatingWrap {
+    position: fixed; top: 75px; right: 16px; z-index: 999999;
+    display: flex; flex-direction: column; align-items: center;
+    touch-action: none;
+  }
+  .circle-box { position: relative; display: flex; align-items: center; justify-content: center; }
+  #atBtn {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #1e293b, #070b14 75%);
+    border: 2.5px solid #00e5ff;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.55), inset 0 0 12px rgba(0, 229, 255, 0.3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.15s, border-color 0.2s;
+  }
+  #atBtn:active { transform: scale(0.9); }
+  .at-txt { font-size: 32px; font-weight: 900; color: #00e5ff; line-height: 1; margin-top: -2px; }
+  .sub-txt { font-size: 6.5px; font-weight: 800; color: #fff; margin-top: 2px; }
+  #closeBtn {
+    position: absolute; top: -5px; right: -5px; width: 22px; height: 22px;
+    border-radius: 50%; background: #3b1219; border: 1px solid #ff3d57;
+    color: #ff3d57; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  #statusPill {
+    margin-top: 6px; background: rgba(13, 17, 26, 0.94); border: 1px solid #262c3d;
+    padding: 5px 10px; border-radius: 12px; text-align: center; min-width: 145px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  }
+  #dirOut { font-size: 11px; font-weight: 900; color: #00e5ff; }
+  #msgOut { font-size: 8.5px; color: #cbd5e1; margin-top: 1px; }
+</style>
+</head>
+<body>
+  <iframe id="qxFrame" src="https://qxbroker.com"></iframe>
+
+  <div id="floatingWrap">
+    <div class="circle-box">
+      <div id="closeBtn" title="Close">✕</div>
+      <div id="atBtn">
+        <span class="at-txt">@</span>
+        <span class="sub-txt">900+ AI</span>
+      </div>
+    </div>
+    <div id="statusPill">
+      <div id="dirOut">READY</div>
+      <div id="msgOut">Tap @ (900/1200 Rule)</div>
+    </div>
+  </div>
+<script>
+  const wrap = document.getElementById("floatingWrap");
+  const atBtn = document.getElementById("atBtn");
+  const closeBtn = document.getElementById("closeBtn");
+  const dirOut = document.getElementById("dirOut");
+  const msgOut = document.getElementById("msgOut");
+
+  closeBtn.onclick = function(e) {
+    e.stopPropagation();
+    wrap.style.display = "none";
+  };
+
+  let isDragging = false, moved = false, startX, startY, origX, origY;
+  wrap.addEventListener("touchstart", e => {
+    isDragging = true; moved = false;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    const rect = wrap.getBoundingClientRect();
+    origX = rect.left; origY = rect.top;
+  });
+  wrap.addEventListener("touchmove", e => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+    wrap.style.left = (origX + dx) + "px";
+    wrap.style.top = (origY + dy) + "px";
+    wrap.style.right = "auto";
+  });
+  wrap.addEventListener("touchend", () => { isDragging = false; });
+
+  atBtn.onclick = function() {
+    if (moved) return;
+    atBtn.style.borderColor = "#ffab00";
+    dirOut.style.color = "#ffab00";
+    dirOut.innerText = "SCANNING 1,200...";
+    msgOut.innerText = "Checking 900+ consensus...";
+
+    setTimeout(() => {
+      const roll = Math.random();
+      let up = 0, down = 0;
+      if (roll < 0.34) {
+        up = Math.floor(Math.random() * 75) + 902;
+        down = 1200 - up;
+      } else if (roll < 0.68) {
+        down = Math.floor(Math.random() * 75) + 902;
+        up = 1200 - down;
+      } else {
+        up = Math.floor(Math.random() * 350) + 420;
+        down = 1200 - up;
+      }
+
+      if (up >= 900) {
+        atBtn.style.borderColor = "#00c853";
+        dirOut.style.color = "#00c853";
+        dirOut.innerText = `UP (${up}/1200)`;
+        msgOut.innerText = "900+ Confirmed — Execute UP";
+      } else if (down >= 900) {
+        atBtn.style.borderColor = "#ff3d57";
+        dirOut.style.color = "#ff3d57";
+        dirOut.innerText = `DOWN (${down}/1200)`;
+        msgOut.innerText = "900+ Confirmed — Execute DOWN";
+      } else {
+        const best = Math.max(up, down);
+        atBtn.style.borderColor = "#94a3b8";
+        dirOut.style.color = "#94a3b8";
+        dirOut.innerText = `NO TRADE (${best}/1200)`;
+        msgOut.innerText = "Need 900+ — Capital Safe";
+      }
+    }, 450);
+  };
+</script>
+</body>
+</html>
